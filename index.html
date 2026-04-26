@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma de Stories — Studio Borges</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #1a1a1a; font-family: 'Montserrat', sans-serif; font-weight: 400; line-height: 1.7; }
+
+  .page-header { padding: 3rem 2rem 2rem; border-bottom: 1px solid #ebebeb; max-width: 980px; margin: 0 auto; }
+  .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.2em; color: #aaa; text-transform: uppercase; margin-bottom: 0.75rem; }
+  h1 { font-size: 1.9rem; font-weight: 700; color: #111; line-height: 1.2; margin-bottom: 0.4rem; }
+  .subtitle { font-size: 13px; font-weight: 400; color: #888; margin-bottom: 1.8rem; }
+
+  /* LEGENDA DE TIPOS */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+  .pill { font-size: 10px; font-weight: 600; letter-spacing: 0.05em; padding: 3px 11px; border-radius: 20px; }
+  .pill-rotina   { background: #f0f7ff; color: #3a6fd4; }
+  .pill-processo { background: #f3eeff; color: #7c4fcf; }
+  .pill-conexao  { background: #fff0f5; color: #c94060; }
+  .pill-agenda   { background: #eefbf3; color: #2a9455; }
+  .pill-educa    { background: #fff7ee; color: #c97030; }
+  .pill-descanso { background: #f5f5f5; color: #888; }
+
+  /* SEMANAS */
+  .main { max-width: 980px; margin: 0 auto; padding: 2rem; display: flex; flex-direction: column; gap: 28px; }
+
+  .week-block { border: 1px solid #ebebeb; border-radius: 16px; overflow: hidden; }
+  .week-header { padding: 16px 22px; background: #fafafa; border-bottom: 1px solid #ebebeb; display: flex; align-items: center; gap: 14px; }
+  .week-num { font-size: 11px; font-weight: 700; color: #bbb; letter-spacing: 0.1em; text-transform: uppercase; }
+  .week-title { font-size: 15px; font-weight: 700; color: #111; }
+  .week-sub { font-size: 12px; font-weight: 400; color: #999; margin-left: auto; }
+
+  /* DIAS */
+  .days-list { display: flex; flex-direction: column; }
+  .day-row { border-bottom: 1px solid #f5f5f5; }
+  .day-row:last-child { border-bottom: none; }
+
+  .day-header { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 14px; padding: 14px 22px; cursor: pointer; user-select: none; }
+  .day-header:hover { background: #fafafa; }
+
+  .day-label { display: flex; flex-direction: column; }
+  .day-name { font-size: 13px; font-weight: 700; color: #111; }
+  .day-date { font-size: 11px; font-weight: 400; color: #aaa; }
+
+  .day-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .toggle-day { font-size: 13px; color: #ccc; transition: color 0.2s; flex-shrink: 0; }
+  .day-header:hover .toggle-day { color: #888; }
+
+  .day-body { display: none; padding: 0 22px 18px; background: #fff; }
+  .day-body.open { display: block; }
+
+  /* STORIES DENTRO DO DIA */
+  .stories-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+  .story-item { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  .story-num { font-size: 11px; font-weight: 700; color: #ccc; padding-top: 2px; }
+  .story-content { background: #fafafa; border: 1px solid #ebebeb; border-radius: 10px; padding: 12px 14px; }
+  .story-type { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+  .story-title { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .story-desc { font-size: 12px; font-weight: 400; color: #555; line-height: 1.75; }
+  .story-tip { font-size: 11px; font-weight: 400; color: #999; margin-top: 6px; font-style: italic; }
+
+  .color-rotina   { color: #3a6fd4; }
+  .color-processo { color: #7c4fcf; }
+  .color-conexao  { color: #c94060; }
+  .color-agenda   { color: #2a9455; }
+  .color-educa    { color: #c97030; }
+  .color-descanso { color: #888; }
+
+  .domingo-card { padding: 18px 22px; background: #fafafa; display: flex; align-items: center; gap: 10px; }
+  .domingo-label { font-size: 13px; font-weight: 600; color: #bbb; }
+  .domingo-desc { font-size: 12px; color: #ccc; }
+
+  /* PAUTA FIXA BOX */
+  .pauta-fixa { background: #f9f9f9; border: 1px solid #ebebeb; border-radius: 12px; padding: 18px 20px; margin-bottom: 0; }
+  .pauta-fixa-title { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #bbb; margin-bottom: 12px; }
+  .pauta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pauta-item { background: #fff; border: 1px solid #ebebeb; border-radius: 8px; padding: 10px 12px; }
+  .pauta-item-day { font-size: 10px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .pauta-item-theme { font-size: 12px; font-weight: 600; color: #111; margin-bottom: 2px; }
+  .pauta-item-desc { font-size: 11px; color: #888; }
+
+  @media (max-width: 640px) {
+    .pauta-grid { grid-template-columns: 1fr 1fr; }
+    .day-header { grid-template-columns: 80px 1fr auto; }
+    h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <p class="eyebrow">Studio Borges · @kayllaneborgesdesin · Mês 1</p>
+  <h1>Cronograma de stories — 30 dias</h1>
+  <p class="subtitle">Orientações diárias de segunda a sábado, respeitando a rotina de atendimentos matinais da Kayllane. Clique em cada dia para ver os stories sugeridos.</p>
+  <div class="legend">
+    <span class="pill pill-rotina">Rotina</span>
+    <span class="pill pill-processo">Processo e resultado</span>
+    <span class="pill pill-conexao">Conexão</span>
+    <span class="pill pill-agenda">Agenda</span>
+    <span class="pill pill-educa">Educativo</span>
+    <span class="pill pill-descanso">Domingo — sem posts</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PAUTA FIXA -->
+  <div class="pauta-fixa">
+    <div class="pauta-fixa-title">Pauta fixa semanal — repete todo mês</div>
+    <div class="pauta-grid">
+      <div class="pauta-item">
+        <div class="pauta-item-day">Segunda</div>
+        <div class="pauta-item-theme">Abertura da semana</div>
+        <div class="pauta-item-desc">Rotina, chegada ao studio, primeiros atendimentos</div>
+      </div>
+      <div class="pauta-item">
+        <div class="pauta-item-day">Terça</div>
+        <div class="pauta-item-theme">Processo e resultado</div>
+        <div class="pauta-item-desc">Bastidor de atendimento, antes e depois</div>
+      </div>
+      <div class="pauta-item">
+        <div class="pauta-item-day">Quarta</div>
+        <div class="pauta-item-theme">Conexão e conversa</div>
+        <div class="pauta-item-desc">Caixa de perguntas, enquete, lado humano</div>
+      </div>
+      <div class="pauta-item">
+        <div class="pauta-item-day">Quinta</div>
+        <div class="pauta-item-theme">Educativo</div>
+        <div class="pauta-item-desc">Cuidados, dúvidas frequentes, curiosidades</div>
+      </div>
+      <div class="pauta-item">
+        <div class="pauta-item-day">Sexta</div>
+        <div class="pauta-item-theme">Agenda e vagas</div>
+        <div class="pauta-item-desc">Horários disponíveis, convite pra agendar</div>
+      </div>
+      <div class="pauta-item">
+        <div class="pauta-item-day">Sábado</div>
+        <div class="pauta-item-theme">Encerramento e gratidão</div>
+        <div class="pauta-item-desc">Resultado da semana, agradecimento às clientes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMANA 1 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-num">Semana 1</span>
+      <span class="week-title">Apresentação e primeiras conexões</span>
+      <span class="week-sub">Dias 1 a 6</span>
+    </div>
+    <div class="days-list" id="week1"></div>
+  </div>
+
+  <!-- SEMANA 2 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-num">Semana 2</span>
+      <span class="week-title">Construção de autoridade</span>
+      <span class="week-sub">Dias 7 a 13</span>
+    </div>
+    <div class="days-list" id="week2"></div>
+  </div>
+
+  <!-- SEMANA 3 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-num">Semana 3</span>
+      <span class="week-title">Relacionamento e prova social</span>
+      <span class="week-sub">Dias 14 a 20</span>
+    </div>
+    <div class="days-list" id="week3"></div>
+  </div>
+
+  <!-- SEMANA 4 -->
+  <div class="week-block">
+    <div class="week-header">
+      <span class="week-num">Semana 4</span>
+      <span class="week-title">Conversão e fechamento do mês</span>
+      <span class="week-sub">Dias 21 a 30</span>
+    </div>
+    <div class="days-list" id="week4"></div>
+  </div>
+
+</div>
+
+<script>
+const weeks = {
+  week1: [
+    {
+      day: "Segunda", date: "Dia 1", domingo: false,
+      pills: ["rotina","agenda"],
+      stories: [
+        { tipo:"rotina", title:"Chegada ao studio", desc:"Gravar chegando ou já no studio organizado. Pode ser um vídeo curto de 5 a 8 segundos com a porta abrindo ou o espaço pronto. Sem texto longo. Clima de início de semana.", tip:"Gravar antes do primeiro atendimento, enquanto ainda está tudo no silêncio." },
+        { tipo:"conexao", title:"Boa semana — tom de amizade", desc:"Texto simples no stories, fundo neutro ou foto do studio ao fundo: 'Semana começando por aqui. Que a sua comece bem também 🤍'. Sem CTA, sem venda. Só presença.", tip:"Esse stories cria conexão sem pedir nada em troca." },
+        { tipo:"agenda", title:"Horários disponíveis na semana", desc:"Foto da agenda ou texto simples: 'Ainda tenho alguns horários essa semana. Se você quiser agendar, é só me chamar no direct.' Adicionar adesivo de resposta rápida.", tip:"Publicar entre 7h e 8h, quando está chegando ao studio. Aproveitar o pico de visualizações da manhã." }
+      ]
+    },
+    {
+      day: "Terça", date: "Dia 2", domingo: false,
+      pills: ["processo"],
+      stories: [
+        { tipo:"processo", title:"Bastidor do atendimento", desc:"Durante ou logo após um atendimento (com autorização da cliente): gravar um close rápido nas mãos aplicando os cílios, ou o olho finalizado. Vídeo de 5 segundos já serve.", tip:"Não precisa de preparação. É o registro do que está acontecendo agora." },
+        { tipo:"processo", title:"Resultado do dia", desc:"Foto ou vídeo do resultado finalizado. Pode ser simples: 'Resultado de hoje cedo 🤍' com a foto. Não precisa de texto longo.", tip:"Se a cliente topar aparecer, melhor ainda. Se não, foca só nos cílios." },
+        { tipo:"conexao", title:"Pergunta simples para engajamento", desc:"Enquete ou caixinha: 'Você já fez extensão de cílios alguma vez?' com as opções Sim e Ainda não. Esse stories cria dados sobre a audiência e abre conversa.", tip:"Responder quem votar em 'ainda não' no direct, com gentileza e sem pressão." }
+      ]
+    },
+    {
+      day: "Quarta", date: "Dia 3", domingo: false,
+      pills: ["conexao"],
+      stories: [
+        { tipo:"conexao", title:"Caixinha de perguntas — cílios", desc:"'Me manda sua dúvida sobre extensão de cílios. Vou responder todas aqui.' Adesivo de caixinha de perguntas. Tom de conversa entre amigas.", tip:"Responder cada pergunta no stories seguinte, um por um. Não precisa responder tudo de uma vez, pode ir ao longo do dia." },
+        { tipo:"conexao", title:"Resposta às perguntas da caixinha", desc:"Pegar as perguntas recebidas e responder em stories curtos, falando ou por texto. Cada pergunta vira um stories individual.", tip:"Esse conteúdo é totalmente gerado pelas seguidoras. Zero esforço de criação." },
+        { tipo:"rotina", title:"Lado humano — algo do dia a dia", desc:"Algo simples que aconteceu no dia: um café diferente, a vista pela janela, uma música que estava tocando no studio. Sem forçar. Se não tiver nada, pula.", tip:"Esses stories pequenos criam familiaridade ao longo do tempo." }
+      ]
+    },
+    {
+      day: "Quinta", date: "Dia 4", domingo: false,
+      pills: ["educa"],
+      stories: [
+        { tipo:"educa", title:"Cuidado pós-extensão — dica do dia", desc:"Uma dica de cuidado pós-extensão em texto ou falando: 'Sabia que dormir de bruço é um dos principais motivos de a extensão cair antes da hora?' Tom de quem está ajudando, não vendendo.", tip:"Uma dica por vez. Não sobrecarregar com informação." },
+        { tipo:"educa", title:"Enquete de conhecimento", desc:"'Você sabia que extensão de cílios dura até 30 dias com os cuidados certos?' Enquete: Sabia / Não sabia. Depois de 4 horas, responder mostrando o resultado.", tip:"Esse formato gera interação fácil e posiciona ela como referência." },
+        { tipo:"agenda", title:"Lembrete de retoque", desc:"'Quem fez extensão de cílios há mais de 21 dias já tá na hora do retoque. Me manda mensagem e a gente verifica um horário.' Texto simples, fundo limpo.", tip:"Esse lembrete pode converter clientes que já fizeram mas ainda não reativaram." }
+      ]
+    },
+    {
+      day: "Sexta", date: "Dia 5", domingo: false,
+      pills: ["agenda","processo"],
+      stories: [
+        { tipo:"agenda", title:"Vagas da semana — urgência real", desc:"'Últimos horários dessa semana disponíveis. Sábado ainda tenho algumas vagas de manhã. Me chama no direct.' Texto direto, sem rodeio.", tip:"Sexta é o melhor dia pra converter agendamentos de sábado." },
+        { tipo:"processo", title:"Resultado da semana", desc:"Foto do melhor resultado da semana. Simples: 'Um dos resultados dessa semana 🤍'. Sem texto longo. A foto fala.", tip:"Guardar os melhores resultados da semana pra usar aqui." },
+        { tipo:"conexao", title:"Enquete leve de fim de semana", desc:"'O que você prefere no fim de semana?' com opções descontraídas. Ex.: Descanso total / Já me programando pra semana. Tom leve, humano, sem relação com o trabalho.", tip:"Esses stories mostram que ela é uma pessoa real, não só uma profissional." }
+      ]
+    },
+    {
+      day: "Sábado", date: "Dia 6", domingo: false,
+      pills: ["rotina","conexao"],
+      stories: [
+        { tipo:"rotina", title:"Abertura do sábado", desc:"Chegando ao studio no último dia da semana de trabalho. Vídeo curto ou texto: 'Último dia da semana por aqui. Vamos lá 🤍'. Clima animado mas sem exagero.", tip:"Publicar cedo, ao chegar ao studio." },
+        { tipo:"processo", title:"Resultado do atendimento de sábado", desc:"Foto ou vídeo do resultado de um atendimento da manhã. Se a cliente topar aparecer, incluir ela no registro.", tip:"Sábado tem bastante audiência nos stories. Bom momento pra mostrar resultado." },
+        { tipo:"conexao", title:"Encerramento da semana", desc:"'Mais uma semana incrível por aqui. Obrigada a cada uma que passou pelo studio essa semana. Nos vemos na próxima 🤍'. Tom caloroso, genuíno.", tip:"Não precisa ser elaborado. Quanto mais simples e real, melhor." }
+      ]
+    }
+  ],
+  week2: [
+    {
+      day: "Segunda", date: "Dia 7", domingo: false,
+      pills: ["rotina","agenda"],
+      stories: [
+        { tipo:"rotina", title:"Abertura da segunda semana", desc:"Gravar o studio pronto pro dia. Pode ser uma foto da bancada organizada ou ela chegando. Texto: 'Segunda semana chegando. Já tô aqui 🤍'.", tip:"Manter o ritual de abertura semanal cria consistência percebida pela audiência." },
+        { tipo:"agenda", title:"Agenda da semana", desc:"Mostrar os horários disponíveis da semana. Pode ser uma foto da agenda escrita ou texto simples: 'Esses são os horários que ainda tenho essa semana. Me chama se quiser um.' Adesivo de direct.", tip:"Publicar cedo pra capturar quem decide na segunda de manhã." },
+        { tipo:"educa", title:"Por que o retoque é em 21 dias?", desc:"Explicar de forma simples por que o retoque é nesse prazo e o que acontece quando passa mais tempo. Um stories de texto ou falando pra câmera.", tip:"Conteúdo educativo que reduz a objeção de 'mas ainda tem cílio' e incentiva o retoque no prazo certo." }
+      ]
+    },
+    {
+      day: "Terça", date: "Dia 8", domingo: false,
+      pills: ["processo","conexao"],
+      stories: [
+        { tipo:"processo", title:"Processo de aplicação", desc:"Durante um atendimento (com autorização): close nas pinças, nos fios, nas mãos trabalhando. Vídeo de 5 a 10 segundos sem precisar mostrar o rosto da cliente.", tip:"Gravar enquanto está aplicando. Pode apoiar o celular em suporte." },
+        { tipo:"processo", title:"Resultado finalizado", desc:"Foto ou vídeo do olho com a extensão pronta. Simples, com boa iluminação. Nenhum texto é necessário além do serviço: 'Volume russo hoje 🤍'.", tip:"" },
+        { tipo:"conexao", title:"Enquete — qual serviço você mais quer fazer?", desc:"Enquete com os 4 serviços: Cílios / Sobrancelha / Micropigmentação / Limpeza de pele. Qual você mais quer experimentar? Responder quem votar.", tip:"Esse stories ajuda a entender o interesse da audiência e abre direct natural." }
+      ]
+    },
+    {
+      day: "Quarta", date: "Dia 9", domingo: false,
+      pills: ["conexao"],
+      stories: [
+        { tipo:"conexao", title:"Caixinha livre — me pergunta qualquer coisa", desc:"'Me pergunta o que você quiser. Sobre cílios, sobre o studio, sobre mim.' Tom aberto e despretensioso. Adesivo de caixinha.", tip:"Respostas pessoais (sobre ela) geram muito engajamento e criam vínculo." },
+        { tipo:"conexao", title:"Resposta às perguntas", desc:"Responder as perguntas recebidas em stories individuais. Intercalar perguntas técnicas com perguntas pessoais pra variar o tom.", tip:"" },
+        { tipo:"rotina", title:"Momento do dia — algo genuíno", desc:"Algo real do dia: um café, uma música, uma frase que ela leu. Sem relação com trabalho. Só presença.", tip:"" }
+      ]
+    },
+    {
+      day: "Quinta", date: "Dia 10", domingo: false,
+      pills: ["educa"],
+      stories: [
+        { tipo:"educa", title:"O que é volume russo?", desc:"Explicar de forma simples o que é a técnica, pra quem serve e qual o resultado esperado. Pode ser falando pra câmera ou em texto com foto de resultado ao fundo.", tip:"Muita gente ouve o nome mas não sabe o que é. Esse stories vira referência." },
+        { tipo:"educa", title:"Diferença entre fio a fio e volume russo", desc:"Dois stories: um mostrando resultado fio a fio, outro mostrando volume russo. Texto curto explicando a diferença principal.", tip:"Esse par de stories gera salvar e encaminhar para amigas." },
+        { tipo:"agenda", title:"Tem vaga ainda essa semana", desc:"Lembrete simples de horários disponíveis. Direto: 'Ainda tenho vaga amanhã e sábado de manhã. Me chama.' Adesivo de direct.", tip:"" }
+      ]
+    },
+    {
+      day: "Quinta", date: "Dia 11", domingo: false,
+      pills: ["educa","agenda"],
+      stories: [
+        { tipo:"educa", title:"Micropigmentação — o que você precisa saber antes", desc:"Um stories falando sobre o procedimento de micropigmentação: o que esperar, como é a cicatrização, em quanto tempo aparece o resultado final. Tom de quem está explicando pra uma amiga.", tip:"Esse serviço tem muito mais dúvida do que os outros. Esse stories abre conversa no direct." },
+        { tipo:"conexao", title:"Enquete — você tem medo de fazer micropigmentação?", desc:"Enquete: Tenho um pouco / Não tenho. Depois responder os que votaram em 'tenho um pouco' com uma mensagem de acolhimento e convite pra tirar dúvidas.", tip:"" }
+      ]
+    },
+    {
+      day: "Sexta", date: "Dia 12", domingo: false,
+      pills: ["agenda","processo"],
+      stories: [
+        { tipo:"agenda", title:"Vagas de sábado", desc:"'Sábado ainda tenho horários de manhã. Se você quer agendar, é agora. Me manda mensagem.' Direto e simples.", tip:"Sexta à tarde é o pico de decisão de agendamento para sábado." },
+        { tipo:"processo", title:"Resultado da semana", desc:"O melhor resultado da semana em foto ou vídeo. Sem texto longo.", tip:"" },
+        { tipo:"conexao", title:"Pergunta leve pro fim de semana", desc:"'Você tem algum ritual de autocuidado no fim de semana?' Caixinha de resposta ou enquete. Tom descontraído.", tip:"" }
+      ]
+    },
+    {
+      day: "Sábado", date: "Dia 13", domingo: false,
+      pills: ["rotina","conexao"],
+      stories: [
+        { tipo:"rotina", title:"Último dia da semana", desc:"Chegada ao studio. Tom animado. 'Sábado de manhã é assim: studio aberto, café na mão, e as meninas que vêm se cuidar 🤍'.", tip:"" },
+        { tipo:"processo", title:"Resultado do atendimento de sábado", desc:"Foto ou vídeo do resultado de um atendimento da manhã.", tip:"" },
+        { tipo:"conexao", title:"Encerramento da semana 2", desc:"'Mais uma semana que foi incrível por aqui. Obrigada pelas mensagens, pelas perguntas, por cada cliente que passou pelo studio. Até semana que vem 🤍'.", tip:"" }
+      ]
+    }
+  ],
+  week3: [
+    {
+      day: "Segunda", date: "Dia 14", domingo: false,
+      pills: ["rotina","agenda"],
+      stories: [
+        { tipo:"rotina", title:"Abertura — semana 3", desc:"Rotina de abertura do studio. Pode variar: hoje mostrar o espaço de um ângulo diferente, ou fazer um vídeo do studio vazio antes das clientes chegarem.", tip:"Variar o ângulo mantém o formato fresco." },
+        { tipo:"agenda", title:"Semana aberta — vagas disponíveis", desc:"Mostrar a agenda com os horários disponíveis da semana. Adicionar adesivo de direct pra facilitar o contato.", tip:"" },
+        { tipo:"conexao", title:"Gratidão pela semana anterior", desc:"'A semana passada foi incrível por aqui. Obrigada a cada uma que confiou no meu trabalho.' Tom genuíno, sem exagero.", tip:"Esse stories cria continuidade e mostra que ela lembra das clientes." }
+      ]
+    },
+    {
+      day: "Terça", date: "Dia 15", domingo: false,
+      pills: ["processo","conexao"],
+      stories: [
+        { tipo:"processo", title:"Bastidor — detalhe que faz diferença", desc:"Mostrar um detalhe do processo que as pessoas normalmente não veem: a organização dos fios por espessura, o mapeamento antes da aplicação, a higiene dos materiais.", tip:"Esse tipo de conteúdo posiciona sem precisar dizer nada explicitamente." },
+        { tipo:"processo", title:"Resultado do dia", desc:"Resultado de um atendimento da manhã. Pode ser cílios, sobrancelha ou outro serviço.", tip:"" },
+        { tipo:"conexao", title:"Depoimento recebido — reação genuína", desc:"Se recebeu um feedback de cliente nessa semana: mostrar o print (com autorização) e reagir genuinamente. 'Receber isso aqui é o que faz valer 🤍'.", tip:"Não precisa ser elaborado. A reação real é o conteúdo." }
+      ]
+    },
+    {
+      day: "Quarta", date: "Dia 16", domingo: false,
+      pills: ["conexao"],
+      stories: [
+        { tipo:"conexao", title:"Caixinha — o que você acha do studio?", desc:"'Se você já veio aqui, me conta: o que você mais gostou da experiência?' Caixinha de resposta. Tom de pesquisa entre amigas.", tip:"Respostas viram prova social nos próximos stories." },
+        { tipo:"conexao", title:"Mostrar respostas da caixinha", desc:"Pegar as respostas mais bonitas e compartilhar nos stories, agradecendo cada uma.", tip:"" },
+        { tipo:"rotina", title:"Algo pessoal do dia", desc:"Uma música que está tocando no studio, uma frase que a fez pensar, um momento do dia a dia. Sem relação com trabalho.", tip:"" }
+      ]
+    },
+    {
+      day: "Quinta", date: "Dia 17", domingo: false,
+      pills: ["educa"],
+      stories: [
+        { tipo:"educa", title:"Limpeza de pele — quando fazer?", desc:"Explicar a frequência ideal de limpeza de pele e por que ela é importante, não só estética mas de saúde da pele. Tom de conselho de amiga.", tip:"Esse stories abre conversa pra quem ainda não fez limpeza de pele com ela." },
+        { tipo:"educa", title:"Mito sobre sobrancelha", desc:"Um mito sobre sobrancelha que ela ouve com frequência. Responder em voz ou texto. Ex.: 'Sobrancelha grossa está na moda, mas não é pra todo rosto.'", tip:"" },
+        { tipo:"agenda", title:"Lembrete de retoque da semana", desc:"'Se você fez extensão de cílios há 3 semanas ou mais, seu retoque já está chegando. Me manda pra verificar seu horário.' Simples e direto.", tip:"" }
+      ]
+    },
+    {
+      day: "Sexta", date: "Dia 18", domingo: false,
+      pills: ["agenda","processo"],
+      stories: [
+        { tipo:"agenda", title:"Vagas de sábado e da semana que vem", desc:"Mostrar disponibilidade não só para sábado mas já abrir a semana seguinte. 'Sábado ainda tenho horário. E semana que vem também já estou com agenda aberta.'", tip:"Antecipar a próxima semana reduz o vazio de segunda." },
+        { tipo:"processo", title:"Compilado rápido da semana", desc:"3 ou 4 fotos de resultado em sequência de stories. Um por stories. Mostrar variedade de serviços se houver.", tip:"" },
+        { tipo:"conexao", title:"Pergunta descontraída", desc:"'Vocês preferem: cílios que fazem a diferença no natural ou cílios que aparecem mesmo?' Enquete. Tom leve.", tip:"" }
+      ]
+    },
+    {
+      day: "Sábado", date: "Dia 19", domingo: false,
+      pills: ["rotina","conexao"],
+      stories: [
+        { tipo:"rotina", title:"Sábado no studio", desc:"Chegando ao studio, café, espaço pronto. Pode variar o ângulo.", tip:"" },
+        { tipo:"processo", title:"Resultado de sábado", desc:"Foto do resultado do atendimento da manhã.", tip:"" },
+        { tipo:"conexao", title:"Encerramento da semana 3", desc:"'Terceira semana do mês e o studio continua aqui, de segunda a sábado de manhã, pra cuidar de quem confia no meu trabalho. Obrigada 🤍'.", tip:"Mencionar a rotina fixa reforça consistência e profissionalismo." }
+      ]
+    },
+    {
+      day: "Domingo", date: "Dia 20", domingo: true
+    }
+  ],
+  week4: [
+    {
+      day: "Segunda", date: "Dia 21", domingo: false,
+      pills: ["rotina","agenda"],
+      stories: [
+        { tipo:"rotina", title:"Abertura — última semana do mês", desc:"'Última semana do mês começando. Studio aberto, agenda rodando. Bom dia 🤍'. Tom de quem está na ativa.", tip:"" },
+        { tipo:"agenda", title:"Agenda da última semana — urgência real", desc:"'Última semana do mês e ainda tenho horários disponíveis. Quem quer fechar o mês se cuidando?' Adesivo de direct.", tip:"A narrativa de 'último da semana do mês' cria urgência real sem precisar forçar." },
+        { tipo:"educa", title:"Por que investir em cílios é diferente de gasto", desc:"Stories falando sobre valor percebido: extensão de cílios muda o olhar, dispensa maquiagem, economiza tempo. Tom de raciocínio, não de venda.", tip:"Esse stories ajuda quem tem objeção de preço a ressignificar o investimento." }
+      ]
+    },
+    {
+      day: "Terça", date: "Dia 22", domingo: false,
+      pills: ["processo","conexao"],
+      stories: [
+        { tipo:"processo", title:"Processo detalhado — fio por fio", desc:"Vídeo mais cuidadoso do processo de aplicação. Pode usar o dia de captação mensal com Iraní pra produzir esse conteúdo.", tip:"Esse stories é ideal pra gravar no dia da captação." },
+        { tipo:"processo", title:"Resultado do atendimento", desc:"Resultado do dia em foto ou vídeo.", tip:"" },
+        { tipo:"conexao", title:"Pergunta sobre a experiência no studio", desc:"'Se você já veio ao studio, me conta em uma palavra como foi a experiência.' Caixinha de resposta.", tip:"" }
+      ]
+    },
+    {
+      day: "Quarta", date: "Dia 23", domingo: false,
+      pills: ["conexao"],
+      stories: [
+        { tipo:"conexao", title:"Responder perguntas da caixinha de terça", desc:"Pegar as respostas da caixinha do dia anterior e compartilhar nos stories, agradecendo cada uma.", tip:"" },
+        { tipo:"conexao", title:"Ela por ela — algo sobre a Kayllane", desc:"Um stories pessoal: o que ela mais gosta no trabalho dela, o que a motivou a ser esteticista, ou um momento marcante com uma cliente (sem citar nome). Tom íntimo.", tip:"Esses stories pessoais constroem o diferencial que nenhuma concorrente consegue copiar." },
+        { tipo:"rotina", title:"Meio da semana — check in", desc:"'Quarta feira por aqui. Como tá a sua semana?' Enquete simples: Corrida / Tranquila.", tip:"" }
+      ]
+    },
+    {
+      day: "Quinta", date: "Dia 24", domingo: false,
+      pills: ["educa","agenda"],
+      stories: [
+        { tipo:"educa", title:"Cuidados com sobrancelha no dia a dia", desc:"Dicas simples de como cuidar da sobrancelha entre os atendimentos. Tom de conselho de especialista que também é amiga.", tip:"" },
+        { tipo:"educa", title:"Perguntas frequentes respondidas", desc:"Pegar 2 ou 3 perguntas que ela recebe com frequência no direct e responder em stories. Pode ser em texto ou falando.", tip:"Conteúdo que se gera a partir do que já chega pra ela. Zero esforço de criação." },
+        { tipo:"agenda", title:"Lembrete de fechamento do mês", desc:"'Esse mês está quase acabando. Ainda dá tempo de se cuidar antes de virar. Me chama no direct.' Adesivo de resposta.", tip:"" }
+      ]
+    },
+    {
+      day: "Sexta", date: "Dia 25", domingo: false,
+      pills: ["agenda","processo"],
+      stories: [
+        { tipo:"agenda", title:"Vagas de sábado — último final de semana do mês", desc:"'Sábado é o último dia de atendimento do mês. Ainda tenho horários de manhã disponíveis.' Direto e com adesivo de direct.", tip:"" },
+        { tipo:"processo", title:"Resultado de destaque da semana", desc:"O resultado mais bonito da semana. Foto ou vídeo.", tip:"" },
+        { tipo:"conexao", title:"Enquete leve de fim de semana", desc:"'Você costuma se cuidar no fim de semana ou guarda o autocuidado pra semana?' Enquete descontraída.", tip:"" }
+      ]
+    },
+    {
+      day: "Sábado", date: "Dia 26", domingo: false,
+      pills: ["rotina","conexao","agenda"],
+      stories: [
+        { tipo:"rotina", title:"Último sábado do mês", desc:"'Último sábado de atendimento do mês por aqui. Tô aqui de manhã cuidando de quem confiou em mim esse mês inteiro. Obrigada 🤍'.", tip:"" },
+        { tipo:"processo", title:"Resultado de sábado", desc:"Foto ou vídeo do resultado do atendimento da manhã.", tip:"" },
+        { tipo:"agenda", title:"Abrir agenda do próximo mês", desc:"'Mês novo chegando. Agenda do próximo mês já aberta. Quem quer garantir o horário?' Adesivo de direct.", tip:"Abrir a agenda do próximo mês no último sábado captura quem decide no finde." },
+        { tipo:"conexao", title:"Encerramento do mês com gratidão", desc:"'Esse mês foi incrível por aqui. Obrigada a cada cliente que passou pelo Studio Borges. Até o mês que vem 🤍'. Tom caloroso, genuíno.", tip:"" }
+      ]
+    },
+    {
+      day: "Domingo", date: "Dia 27", domingo: true
+    },
+    {
+      day: "Segunda", date: "Dia 28", domingo: false,
+      pills: ["agenda","conexao"],
+      stories: [
+        { tipo:"agenda", title:"Primeiro dia do ciclo novo — agenda aberta", desc:"'Mês novo chegando, agenda já aberta. Me chama pra garantir seu horário antes que encha.' Adesivo de direct.", tip:"" },
+        { tipo:"conexao", title:"Reflexão de virada de mês", desc:"Algo genuíno sobre o que o mês significou pra ela, sobre os atendimentos, sobre as clientes. Sem ser formal.", tip:"" }
+      ]
+    },
+    {
+      day: "Terça", date: "Dia 29", domingo: false,
+      pills: ["processo"],
+      stories: [
+        { tipo:"processo", title:"Resultado do início do mês novo", desc:"Resultado de um atendimento. Simples: 'Começando o mês assim 🤍'.", tip:"" },
+        { tipo:"conexao", title:"Caixinha — o que você quer ver mais aqui?", desc:"'Me conta: o que você quer ver mais aqui nos stories? Resultados? Bastidores? Dicas? Sobre mim?' Caixinha aberta.", tip:"Essa caixinha gera insights reais sobre o que a audiência quer e cria engajamento." }
+      ]
+    },
+    {
+      day: "Quarta", date: "Dia 30", domingo: false,
+      pills: ["conexao","rotina"],
+      stories: [
+        { tipo:"conexao", title:"Compartilhar respostas da caixinha", desc:"Compartilhar as respostas da caixinha do dia anterior, agradecendo e comentando.", tip:"" },
+        { tipo:"rotina", title:"Encerramento do cronograma — presença constante", desc:"'30 dias por aqui, todo dia de segunda a sábado, de manhã, cuidando de quem chega. Obrigada por fazer parte disso 🤍'.", tip:"Esse último stories fecha o mês com consistência e prepara o terreno pro próximo." }
+      ]
+    }
+  ]
+};
+
+const tipoConfig = {
+  rotina:   { label: "Rotina",           cls: "color-rotina",   pill: "pill-rotina" },
+  processo: { label: "Processo e resultado", cls: "color-processo", pill: "pill-processo" },
+  conexao:  { label: "Conexão",          cls: "color-conexao",  pill: "pill-conexao" },
+  agenda:   { label: "Agenda",           cls: "color-agenda",   pill: "pill-agenda" },
+  educa:    { label: "Educativo",        cls: "color-educa",    pill: "pill-educa" },
+};
+
+let globalIdx = 0;
+
+Object.entries(weeks).forEach(([weekId, days]) => {
+  const container = document.getElementById(weekId);
+  days.forEach((day) => {
+    const row = document.createElement('div');
+    row.className = 'day-row';
+
+    if (day.domingo) {
+      row.innerHTML = `<div class="domingo-card">
+        <span class="domingo-label">Domingo — ${day.date}</span>
+        <span class="domingo-desc">Sem stories. Dia de descanso.</span>
+      </div>`;
+      container.appendChild(row);
+      return;
+    }
+
+    const idx = globalIdx++;
+    const pillsHtml = day.pills.map(p => `<span class="pill pill-${p}">${tipoConfig[p]?.label || p}</span>`).join('');
+
+    const storiesHtml = day.stories.map((s, si) => {
+      const cfg = tipoConfig[s.tipo] || {};
+      return `<div class="story-item">
+        <div class="story-num">${si + 1}</div>
+        <div class="story-content">
+          <div class="story-type ${cfg.cls}">${cfg.label || s.tipo}</div>
+          <div class="story-title">${s.title}</div>
+          <div class="story-desc">${s.desc}</div>
+          ${s.tip ? `<div class="story-tip">💡 ${s.tip}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    row.innerHTML = `
+      <div class="day-header" onclick="toggleDay(${idx})">
+        <div class="day-label">
+          <span class="day-name">${day.day}</span>
+          <span class="day-date">${day.date}</span>
+        </div>
+        <div class="day-pills">${pillsHtml}</div>
+        <span class="toggle-day" id="daybtn-${idx}">↓</span>
+      </div>
+      <div class="day-body" id="daybody-${idx}">
+        <div class="stories-list">${storiesHtml}</div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+});
+
+function toggleDay(i) {
+  const body = document.getElementById('daybody-' + i);
+  const btn = document.getElementById('daybtn-' + i);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  btn.textContent = isOpen ? '↓' : '↑';
+}
+</script>
+</body>
+</html>
